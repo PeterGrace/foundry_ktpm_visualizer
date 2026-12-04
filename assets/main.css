@@ -147,7 +147,8 @@ h1 {
   background: var(--panel) !important;
   border: 1px solid var(--line) !important;
   backdrop-filter: blur(12px);
-  animation: rise 0.5s ease both;
+  /* backwards, not both: a held end frame would override the :hover transform. */
+  animation: rise 0.5s ease backwards;
   transition: border-color 0.2s ease, transform 0.2s ease;
 }
 [data-kind="kpi"]:hover { border-color: var(--line-2) !important; transform: translateY(-2px); }
