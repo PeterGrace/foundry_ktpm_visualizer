@@ -17,7 +17,6 @@ use crate::view::{
 use dioxus::prelude::*;
 use dioxus_primitives::ContentSide;
 use std::collections::{BTreeSet, HashSet};
-use std::rc::Rc;
 
 /// Utilization band for colouring.
 fn level(u: Option<f64>) -> &'static str {
@@ -75,9 +74,14 @@ pub fn LoadError(message: String) -> Element {
 }
 
 #[component]
-pub fn Dashboard(snapshot: Snapshot) -> Element {
-    let quotas = use_hook(|| Rc::new(snapshot.quotas.clone()));
-    let regions = use_hook(|| Rc::new(snapshot.manifest.regions.clone()));
+pub fn Dashboard(
+    snapshot: ReadSignal<Snapshot>,
+    refreshing: bool,
+    refresh_error: Option<String>,
+    onrefresh: EventHandler<()>,
+) -> Element {
+    // Data memos read `snapshot`, so a reload recomputes them; UI state lives in
+    // signals below and survives it.
 
     let mut query = use_signal(String::new);
     let mut scope = use_signal(|| None::<Scope>);
@@ -102,29 +106,34 @@ pub fn Dashboard(snapshot: Snapshot) -> Element {
         hide_zero_limit: hide_zero(),
     });
 
-    let q2 = quotas.clone();
     let matrix = use_memo(move || {
-        let mut m = build_matrix(&q2, &filters.read());
+        let mut m = build_matrix(&snapshot.read().quotas, &filters.read());
         sort_matrix(&mut m, &msort.read());
         m
     });
-    let q3 = quotas.clone();
     let flat = use_memo(move || {
-        let mut rows = filter_flat(&q3, &filters.read());
+        let snap = snapshot.read();
+        let mut rows = filter_flat(&snap.quotas, &filters.read());
         sort_flat(&mut rows, &fsort.read());
         rows.into_iter().cloned().collect::<Vec<Quota>>()
     });
 
-    let rg = regions.clone();
+    let regions = use_memo(move || snapshot.read().manifest.regions.clone());
     let visible_regions = use_memo(move || {
         let h = hidden.read();
-        rg.iter().filter(|r| !h.contains(*r)).cloned().collect::<Vec<_>>()
+        regions
+            .read()
+            .iter()
+            .filter(|r| !h.contains(*r))
+            .cloned()
+            .collect::<Vec<_>>()
     });
-    let rg = regions.clone();
     let region_pressed = use_memo(move || {
         let h = hidden.read();
         Some(
-            rg.iter()
+            regions
+                .read()
+                .iter()
                 .enumerate()
                 .filter(|(_, r)| !h.contains(*r))
                 .map(|(i, _)| i)
@@ -139,7 +148,8 @@ pub fn Dashboard(snapshot: Snapshot) -> Element {
     });
 
     // KPIs per quota, not per region row: shared usage repeats in every region.
-    let all = build_matrix(&quotas, &Filters::default());
+    let snap = snapshot.read();
+    let all = build_matrix(&snap.quotas, &Filters::default());
     let models: BTreeSet<&str> = all
         .iter()
         .filter(|r| r.scope != Scope::Account && !r.pool && r.offered() > 0)
@@ -159,9 +169,17 @@ pub fn Dashboard(snapshot: Snapshot) -> Element {
     });
     let hot_count = hot.len();
     hot.truncate(8);
-    let generated = snapshot.manifest.generated.clone().unwrap_or_else(|| "unknown".into());
-    let rg_all = regions.clone();
-    let rg_toggle = regions.clone();
+    let live = snap.manifest.live;
+    let stamp = if live {
+        snap.fetched_at.clone()
+    } else {
+        snap.manifest.generated.clone()
+    }
+    .unwrap_or_else(|| "unknown".into());
+    let cache_note = snap.cache.map(|c| format!(" ({c})")).unwrap_or_default();
+    let errors = snap.errors.clone();
+    drop(snap);
+    let rg_all = regions();
     let matrix_count = matrix.read().len();
     let flat_count = flat.read().len();
 
@@ -173,9 +191,28 @@ pub fn Dashboard(snapshot: Snapshot) -> Element {
                     div {
                         h1 { "Foundry Quota Atlas" }
                         p { class: "sub",
-                            "Azure AI Foundry model quota and usage by region · snapshot "
-                            span { class: "mono", "{generated}" }
+                            "Azure AI Foundry model quota and usage by region · "
+                            if live {
+                                span { class: "fresh",
+                                    "Live · fetched from Azure "
+                                    span { class: "mono", "{stamp}" }
+                                    "{cache_note}"
+                                }
+                            } else {
+                                "snapshot "
+                                span { class: "mono", "{stamp}" }
+                            }
                         }
+                    }
+                }
+                if live {
+                    button {
+                        class: "refresh",
+                        r#type: "button",
+                        disabled: refreshing,
+                        aria_busy: refreshing,
+                        onclick: move |_| onrefresh.call(()),
+                        if refreshing { "Refreshing…" } else { "↻ Refresh" }
                     }
                 }
                 div { class: "legend",
@@ -191,10 +228,16 @@ pub fn Dashboard(snapshot: Snapshot) -> Element {
                 }
             }
 
-            if !snapshot.errors.is_empty() {
+            if let Some(e) = refresh_error {
+                div { class: "banner", role: "alert",
+                    strong { "Refresh failed; showing the last data: " }
+                    "{e}"
+                }
+            }
+            if !errors.is_empty() {
                 div { class: "banner", role: "alert",
                     strong { "Some regions failed to load: " }
-                    "{snapshot.errors.join(\" · \")}"
+                    "{errors.join(\" · \")}"
                 }
             }
 
@@ -249,10 +292,10 @@ pub fn Dashboard(snapshot: Snapshot) -> Element {
                         pressed: region_pressed,
                         on_pressed_change: move |set: HashSet<usize>| {
                             hidden.set(
-                                rg_toggle.iter().enumerate().filter(|(i, _)| !set.contains(i)).map(|(_, r)| r.clone()).collect(),
+                                regions.read().iter().enumerate().filter(|(i, _)| !set.contains(i)).map(|(_, r)| r.clone()).collect(),
                             );
                         },
-                        for (i, r) in regions.iter().enumerate() {
+                        for (i, r) in rg_all.iter().enumerate() {
                             ToggleItem { key: "{r}", index: i, class: "mono", "{r}" }
                         }
                     }
