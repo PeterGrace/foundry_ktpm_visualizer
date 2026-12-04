@@ -54,4 +54,17 @@ files=$(docker export "$name" | tar -t)
 grep -E '(^|/)ktpm-[^/]*\.json$' <<<"$files" && fail "usage snapshot inside the image"
 grep -qx 'app/ktpm-server' <<<"$files" || fail "app/ktpm-server missing"
 echo "ok   no usage snapshots in the image"
+# Starts with nothing but a subscription ID: the default regions, no credential needed to serve.
+docker rm -f "$name" >/dev/null
+docker run -d --name "$name" --read-only --cap-drop ALL -p 127.0.0.1::8080 \
+  -e AZURE_SUBSCRIPTION_ID=$zero "$image" >/dev/null
+port=$(docker port "$name" 8080/tcp | head -1 | sed 's/.*://')
+for _ in $(seq 100); do
+  manifest=$(curl -fsS "http://127.0.0.1:$port/data/manifest.json" 2>/dev/null) && break
+  [[ $(docker inspect -f '{{.State.Running}}' "$name") == true ]] || { docker logs "$name" >&2; fail "container exited with only AZURE_SUBSCRIPTION_ID"; }
+  sleep 0.1
+done
+[[ $manifest == '{"live":true,"regions":["eastus","eastus2","westus","westus2","westus3"]}' ]] \
+  || fail "subscription-only manifest: ${manifest:-none}"
+echo "ok   starts with only AZURE_SUBSCRIPTION_ID"
 echo "smoke: all checks passed"

@@ -11,7 +11,8 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends pkg-config libssl-dev \
  && rm -rf /var/lib/apt/lists/*
 RUN rustup target add wasm32-unknown-unknown
-# dioxus-cli pinned to what builds this Cargo.lock's dioxus 0.7.
+# dioxus-cli: the same 0.7.x patch the repo's gates build with (Cargo.lock has dioxus 0.7.10;
+# the CLI and libraries are compatible within 0.7).
 RUN cargo install --locked cargo-chef@0.1.78 \
  && cargo install --locked dioxus-cli@0.7.11 \
  && rm -rf "$CARGO_HOME/registry" "$CARGO_HOME/git"
