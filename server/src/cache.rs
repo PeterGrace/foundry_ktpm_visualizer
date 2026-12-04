@@ -2,7 +2,8 @@
 //!
 //! - A success is served from memory for `ttl` (at least 60s).
 //! - A per-region lock is held across the fetch, so concurrent requests share one upstream call.
-//! - A failure is remembered for `ttl` too, so a failing region is also asked at most once per `ttl`.
+//! - A failure is remembered for `ttl` after the fetch finishes, so a failing region is also
+//!   asked at most once per `ttl`, however slow the fetch.
 //! - On failure, a success up to `stale_for` old is served, marked stale.
 //! - Nothing refreshes in the background: no requests, no Azure calls.
 
@@ -92,8 +93,10 @@ impl<F: Fetch> Cache<F> {
 
         let tried_recently = entry.last_attempt.is_some_and(|t| t.elapsed() < self.ttl);
         if !tried_recently {
+            let result = self.fetcher.fetch(region).await;
+            // Timed from completion: a slow failure still gets a full ttl of negative caching.
             entry.last_attempt = Some(Instant::now());
-            match self.fetcher.fetch(region).await {
+            match result {
                 Ok(items) => {
                     let body = serde_json::to_vec(&json!({ "value": items })).expect("JSON values serialize");
                     let good = Good {
@@ -147,18 +150,20 @@ mod tests {
 
     const TTL: Duration = Duration::from_secs(60);
 
-    /// Counts calls; takes 1s per call (virtual time) so concurrent callers overlap.
+    /// Counts calls; takes 1s per call (virtual time) so concurrent callers overlap, or 90s when `slow`.
     #[derive(Clone, Default)]
     struct Fake {
         calls: Arc<AtomicUsize>,
         fail: Arc<AtomicBool>,
+        slow: Arc<AtomicBool>,
     }
 
     impl Fetch for Fake {
         fn fetch<'a>(&'a self, region: &'a str) -> BoxFuture<'a, Result<Vec<Value>, String>> {
             Box::pin(async move {
                 let n = self.calls.fetch_add(1, Ordering::SeqCst) + 1;
-                tokio::time::sleep(Duration::from_secs(1)).await;
+                let secs = if self.slow.load(Ordering::SeqCst) { 90 } else { 1 };
+                tokio::time::sleep(Duration::from_secs(secs)).await;
                 if self.fail.load(Ordering::SeqCst) {
                     Err(format!("boom {n}"))
                 } else {
@@ -260,6 +265,30 @@ mod tests {
         tokio::time::advance(TTL).await;
         assert_eq!(state(&c, "eastus").await, Err("boom 2".into()));
         assert_eq!(calls(&fake), 2);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_slow_failure_is_cached_for_a_full_ttl_after_it_finishes() {
+        let fake = Fake::default();
+        fake.fail.store(true, Ordering::SeqCst);
+        fake.slow.store(true, Ordering::SeqCst);
+        let c = cache(&fake);
+        let tasks: Vec<_> = (0..5)
+            .map(|_| {
+                let c = c.clone();
+                tokio::spawn(async move { state(&c, "eastus").await })
+            })
+            .collect();
+        for t in tasks {
+            assert_eq!(t.await.unwrap(), Err("boom 1".into()), "waiters share the slow failure");
+        }
+        assert_eq!(calls(&fake), 1);
+        tokio::time::advance(TTL - Duration::from_secs(1)).await;
+        assert_eq!(state(&c, "eastus").await, Err("boom 1".into()));
+        assert_eq!(calls(&fake), 1, "no retry within a ttl of the failure finishing");
+        tokio::time::advance(Duration::from_secs(2)).await;
+        fake.slow.store(false, Ordering::SeqCst);
+        assert_eq!(state(&c, "eastus").await, Err("boom 2".into()));
     }
 
     #[tokio::test(start_paused = true)]

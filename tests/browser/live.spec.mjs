@@ -129,6 +129,40 @@ test('a reload swaps the data in and keeps search, filters and tab', async ({ pa
   await expect(hideZero).toHaveAttribute('aria-checked', 'false');
 });
 
+test('a failed reload keeps the data and state, and recovery clears the banner', async ({ page }) => {
+  // Manifest request 2 fails; region request 2 (after recovery) drops every "mini" quota.
+  let manifests = 0;
+  const calls = await live(page, (n, items) => ({
+    items: n === 1 ? items : items.filter(i => !i.name.value.includes('mini')),
+    cache: 'miss',
+  }));
+  await page.route('**/data/manifest.json', route =>
+    ++manifests === 2
+      ? route.fulfill({ status: 502, body: 'upstream down' })
+      : route.fulfill({ json: { regions: ['testregion'], live: true } }));
+  await open(page);
+  const search = page.getByRole('searchbox', { name: 'Search quotas' });
+  await search.fill('gpt');
+  await page.getByRole('tab', { name: /All quotas/ }).click();
+  const rows = page.locator('.tab-panel:visible tbody tr');
+  const before = await rows.count();
+  const refresh = page.getByRole('button', { name: /Refresh/ });
+  const banner = page.getByRole('alert').filter({ hasText: 'Refresh failed' });
+
+  await refresh.click();
+  await expect(banner).toContainText('data/manifest.json: HTTP 502: upstream down');
+  await expect(refresh).toBeEnabled();
+  expect(await rows.count(), 'old rows kept').toBe(before);
+  await expect(search).toHaveValue('gpt');
+  await expect(page.getByRole('tab', { name: /All quotas/ })).toHaveAttribute('aria-selected', 'true');
+  expect(calls.region, 'no region requests after the manifest failed').toBe(1);
+
+  await refresh.click();
+  await expect(banner).toHaveCount(0);
+  await expect.poll(() => rows.count(), 'new data after recovery').toBeLessThan(before);
+  await expect(fresh(page)).toContainText('2026-12-04T10:01:00Z');
+});
+
 test('a failing region shows in the error banner', async ({ page }) => {
   await live(page, () => ({ status: 502, body: 'Azure returned 403 Forbidden: no access' }));
   await page.clock.install({ time: T0 });
