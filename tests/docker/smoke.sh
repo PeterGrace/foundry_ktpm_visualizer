@@ -12,6 +12,27 @@ tmp=$(mktemp)
 cleanup() { docker rm -f "$name" >/dev/null 2>&1 || true; rm -f "$tmp"; }
 trap cleanup EXIT
 
+# .dockerignore: a snapshot in any allowlisted directory must stay out of the build
+# context. Checked on a throwaway context with this repo's .dockerignore and marker files.
+ctx=$(mktemp -d)
+cleanup_ctx() { rm -rf "$ctx"; }
+trap 'cleanup; cleanup_ctx' EXIT
+cp "$root/.dockerignore" "$ctx/"
+for d in . public public/data assets src src/components server server/src; do
+  mkdir -p "$ctx/$d"
+  echo '{"value":[]}' >"$ctx/$d/ktpm-probe.json"
+done
+echo keep >"$ctx/public/keep.txt"
+printf 'FROM scratch\nCOPY . /ctx/\n' >"$ctx/Dockerfile.probe"
+probe=ktpm-ctx-probe-$$
+docker build -q -f "$ctx/Dockerfile.probe" -t "$probe" "$ctx" >/dev/null
+listing=$(docker create --name "$probe" "$probe" true >/dev/null && docker export "$probe" | tar -t) || fail "context probe"
+docker rm "$probe" >/dev/null; docker rmi "$probe" >/dev/null
+grep -qx 'ctx/public/keep.txt' <<<"$listing" || fail "context probe copied nothing; the check is broken"
+leaked=$(grep 'ktpm-probe\.json' <<<"$listing" || true)
+[[ -z $leaked ]] || fail "snapshots enter the build context: $leaked"
+echo "ok   .dockerignore keeps ktpm-*.json out of the build context"
+
 if [[ ${SKIP_BUILD:-0} != 1 ]]; then
   docker build --progress=plain -t "$image" "$root"
 fi
