@@ -20,6 +20,7 @@ Distilled from okf_mcp's workflow incidents and reviews; implementation-specific
 - **Green development checks can miss a broken shipping build.** Run the real production build with its pinned toolchain/configuration when affected. Include embedded scripts, templates and user-visible strings in syntax checks; a wording-only change can break executable content.
 - **Every check result has a revision.** Reverify affected behavior after merges and fixes; report one full green run on the final head, every flake and retry, and any skipped coverage. Do not borrow another agent's test counts.
 - **Time a cooldown from when the work finishes.** A backoff, negative cache or rate limit stamped before a slow operation shrinks by its duration, or disappears entirely. Stamp it on completion, and test with an operation slower than the window.
+- **A container entrypoint is PID 1.** It gets no default SIGTERM action, so a server that handles only Ctrl-C ignores `docker stop` until it is killed. Handle SIGTERM, and test that `docker stop` exits promptly with code 0.
 - **The test harness can become the bottleneck.** Make poll intervals configurable, measure real elapsed bounds, and parallelize independent fixtures in separate process groups. Keep timing-sensitive cases isolated; never discard timeout coverage merely to make the suite fast.
 
 ## Review and integration
