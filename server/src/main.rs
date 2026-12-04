@@ -1,5 +1,6 @@
 //! `ktpm-server`: see `README.md` for configuration.
 
+use std::io::IsTerminal;
 use std::sync::Arc;
 
 use ktpm_server::app::{AppState, router};
@@ -14,6 +15,8 @@ use url::Url;
 async fn main() {
     tracing_subscriber::fmt()
         .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")))
+        // Plain text for container log collectors; colour only on a terminal.
+        .with_ansi(std::io::stdout().is_terminal())
         .init();
     if let Err(e) = run().await {
         tracing::error!("{e}");
@@ -60,9 +63,34 @@ async fn run() -> Result<(), String> {
         config.listen
     );
     axum::serve(listener, app)
-        .with_graceful_shutdown(async {
-            let _ = tokio::signal::ctrl_c().await;
-        })
+        .with_graceful_shutdown(shutdown())
         .await
         .map_err(|e| format!("server: {e}"))
+}
+
+/// Ctrl-C, or SIGTERM from `docker stop` and orchestrators. As a container's PID 1 the
+/// server gets no default SIGTERM action, so without this it is killed after the grace period.
+async fn shutdown() {
+    let ctrl_c = async {
+        let _ = tokio::signal::ctrl_c().await;
+    };
+    #[cfg(unix)]
+    let term = async {
+        match tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()) {
+            Ok(mut s) => {
+                s.recv().await;
+            }
+            Err(e) => {
+                tracing::warn!("no SIGTERM handler: {e}");
+                std::future::pending::<()>().await;
+            }
+        }
+    };
+    #[cfg(not(unix))]
+    let term = std::future::pending::<()>();
+    tokio::select! {
+        () = ctrl_c => {}
+        () = term => {}
+    }
+    tracing::info!("shutting down");
 }
