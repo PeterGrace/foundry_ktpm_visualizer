@@ -26,4 +26,4 @@ Gates in `tools/agentic/config.sh`: `fmt`, `lint` (clippy, wasm target, `-D warn
 
 ## Out of scope
 
-Live Azure calls, auth, history/trends, deployment.
+Live Azure calls, auth, history/trends, deployment. (Live calls were added later: see [2026-12-04-live-azure-refresh-design.md](2026-12-04-live-azure-refresh-design.md).)

@@ -137,6 +137,18 @@ h1 {
 .legend-pill.datazone { border-color: color-mix(in srgb, var(--datazone) 45%, var(--panel)); }
 .legend-pill.regional { border-color: color-mix(in srgb, var(--regional) 45%, var(--panel)); }
 .tip { max-width: 320px; line-height: 1.45; }
+.refresh {
+  padding: 5px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--global);
+  font: 600 13px var(--font);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.refresh:hover:not(:disabled) { background: var(--hover); border-color: var(--global); }
+.refresh:disabled { color: var(--muted); cursor: progress; }
 /* Scope tips anchor to the whole legend row, not one pill, so they stay on screen wherever it wraps. */
 .legend > .legend-anchor { position: static; }
 .legend > .legend-anchor > .tip {

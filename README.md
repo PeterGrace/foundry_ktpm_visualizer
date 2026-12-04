@@ -17,7 +17,38 @@ dx build --platform web --release   # static site in target/dx/ktpm-visualizer/r
 
 `public/data/` is git-ignored: the snapshots carry the subscription ID, and this repository is public. To refresh a deployed site, replace the JSON files and rerun `scripts/update-manifest.sh`. No rebuild is needed.
 
-Checks: `tools/agentic/gate.sh fmt|lint|test|build|browser`.
+## Live data from Azure
+
+`ktpm-server` (in `server/`) serves the built site and answers `/data/` straight from Azure. It caches each region in memory, so the page causes at most one Azure call per region per minute, however many people have it open. With no requests, it makes no calls. When the server's manifest says `"live": true`, the page reloads every 60s while its tab is visible, and has a Refresh button. Design: [docs/superpowers/specs/2026-12-04-live-azure-refresh-design.md](docs/superpowers/specs/2026-12-04-live-azure-refresh-design.md).
+
+```bash
+dx build --platform web --release
+az login                                     # or a service principal / managed identity, below
+AZURE_SUBSCRIPTION_ID=<id> cargo run -p ktpm-server --release
+# open http://127.0.0.1:8080/
+```
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `AZURE_SUBSCRIPTION_ID` | required | Subscription to read quotas from |
+| `KTPM_REGIONS` | `eastus,eastus2,westus,westus2,westus3` | Comma-separated; each must match `^[a-z0-9]+$` |
+| `KTPM_LISTEN` | `127.0.0.1:8080` | Listen address |
+| `KTPM_STATIC_DIR` | `target/dx/ktpm-visualizer/release/web/public` | Built site |
+| `KTPM_CACHE_TTL_SECS` | `60` | Cache lifetime; values below 60 are raised to 60 |
+| `RUST_LOG` | `info` | Log filter |
+
+**Credentials.** The server picks one at startup and logs which:
+1. A service principal, when `AZURE_TENANT_ID`, `AZURE_CLIENT_ID` and `AZURE_CLIENT_SECRET` are all set.
+2. A managed identity, when `IDENTITY_ENDPOINT` is set (App Service, Container Apps) or `KTPM_MANAGED_IDENTITY=1` (a VM). `AZURE_CLIENT_ID` selects a user-assigned identity.
+3. Otherwise your `az login` or `azd` session.
+
+**RBAC.** The identity needs `Microsoft.CognitiveServices/locations/usages/read` on the subscription. The built-in Reader role includes it.
+
+The browser never sees a credential. A region Azure fails on is served from its last success, marked stale, for up to 15 minutes; after that it shows in the page's error banner.
+
+## Checks
+
+Checks: `tools/agentic/gate.sh fmt|lint|test|build|browser`. `lint` and `test` cover both the site (wasm32) and the server (native).
 
 `browser` makes a release build and runs the Playwright tests in `tests/browser/` against it, with `tests/fixtures/` as the data. It needs Node and npm, and uses the installed Google Chrome. To use Playwright's own Chromium instead, set `PW_CHANNEL=bundled` and run `npx playwright install chromium` once in `tests/browser/`. To run one test while iterating: `tests/browser/run.sh -g Regional`.
 

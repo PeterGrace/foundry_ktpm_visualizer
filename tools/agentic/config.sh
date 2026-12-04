@@ -5,8 +5,9 @@ agentic_gate_command() {
     case "$1" in
         agentic) cmd=(env '--default-signal=INT,QUIT' bash "$here/tests/run.sh") ;;
         fmt) cmd=(cargo fmt --all -- --check) ;;
-        lint) cmd=(cargo clippy --all-targets --target wasm32-unknown-unknown -- -D warnings) ;;
-        test) cmd=(cargo test) ;;
+        # The site builds for wasm32; the server natively.
+        lint) cmd=(bash -c 'cargo clippy -p ktpm-visualizer --all-targets --target wasm32-unknown-unknown -- -D warnings && cargo clippy -p ktpm-server --all-targets -- -D warnings') ;;
+        test) cmd=(cargo test --workspace) ;;
         build) cmd=(dx build --platform web --release) ;;
         browser) cmd=(bash "$here/../../tests/browser/run.sh") ;;
         *) return 1 ;;

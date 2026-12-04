@@ -274,6 +274,9 @@ pub struct Manifest {
     pub regions: Vec<String>,
     #[serde(default)]
     pub generated: Option<String>,
+    /// Served by `ktpm-server`: data comes from Azure, so the page polls.
+    #[serde(default)]
+    pub live: bool,
 }
 
 #[cfg(test)]
