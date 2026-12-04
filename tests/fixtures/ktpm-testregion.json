@@ -1,0 +1,180 @@
+{
+  "value": [
+    {
+      "currentValue": 0,
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.CognitiveServices/locations/testregion/usages/OpenAI.ProvisionedManaged",
+      "limit": 300,
+      "name": {
+        "localizedValue": "Provisioned Managed Throughput Unit",
+        "value": "OpenAI.ProvisionedManaged"
+      },
+      "type": "Microsoft.CognitiveServices/locations/usages",
+      "unit": "Count"
+    },
+    {
+      "currentValue": 0,
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.CognitiveServices/locations/testregion/usages/OpenAI.GlobalProvisionedManaged",
+      "limit": 600,
+      "name": {
+        "localizedValue": "Global Provisioned Managed Throughput Unit",
+        "value": "OpenAI.GlobalProvisionedManaged"
+      },
+      "type": "Microsoft.CognitiveServices/locations/usages",
+      "unit": "Count"
+    },
+    {
+      "currentValue": 0,
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.CognitiveServices/locations/testregion/usages/OpenAI.FineTuned.Deployments",
+      "limit": 10,
+      "name": {
+        "localizedValue": "Standard Fine-Tuned Deployments",
+        "value": "OpenAI.FineTuned.Deployments"
+      },
+      "type": "Microsoft.CognitiveServices/locations/usages",
+      "unit": "Count"
+    },
+    {
+      "currentValue": 0,
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.CognitiveServices/locations/testregion/usages/OpenAI.Standard.gpt4.1-mini",
+      "limit": 1000,
+      "name": {
+        "localizedValue": "Tokens Per Minute (thousands) - 4.1-mini - Standard",
+        "value": "OpenAI.Standard.gpt4.1-mini"
+      },
+      "type": "Microsoft.CognitiveServices/locations/usages",
+      "unit": "Count"
+    },
+    {
+      "currentValue": 0,
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.CognitiveServices/locations/testregion/usages/OpenAI.GlobalBatch.gpt-4.1-mini",
+      "limit": 5000000,
+      "name": {
+        "localizedValue": "Enqueued tokens (thousands) - GPT-4.1-mini - GlobalBatch",
+        "value": "OpenAI.GlobalBatch.gpt-4.1-mini"
+      },
+      "type": "Microsoft.CognitiveServices/locations/usages",
+      "unit": "Count"
+    },
+    {
+      "currentValue": 0,
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.CognitiveServices/locations/testregion/usages/OpenAI.GlobalStandard.o1",
+      "limit": 8000,
+      "name": {
+        "localizedValue": "Six Thousand Tokens Per Minute - o1 - GlobalStandard",
+        "value": "OpenAI.GlobalStandard.o1"
+      },
+      "type": "Microsoft.CognitiveServices/locations/usages",
+      "unit": "Count"
+    },
+    {
+      "currentValue": 100,
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.CognitiveServices/locations/testregion/usages/OpenAI.DataZoneStandard.gpt-5.4-mini",
+      "limit": 30000,
+      "name": {
+        "localizedValue": "One Thousand Tokens Per Minute - gpt-5.4-mini - DataZoneStandard",
+        "value": "OpenAI.DataZoneStandard.gpt-5.4-mini"
+      },
+      "type": "Microsoft.CognitiveServices/locations/usages",
+      "unit": "Count"
+    },
+    {
+      "currentValue": 0,
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.CognitiveServices/locations/testregion/usages/OpenAI.GlobalStandard.gpt-image-1",
+      "limit": 30,
+      "name": {
+        "localizedValue": "Requests Per Minute - GPT Image Generation",
+        "value": "OpenAI.GlobalStandard.gpt-image-1"
+      },
+      "type": "Microsoft.CognitiveServices/locations/usages",
+      "unit": "Count"
+    },
+    {
+      "currentValue": 27000,
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.CognitiveServices/locations/testregion/usages/AIServices.GlobalStandard.claude-opus-5-5.Azure",
+      "limit": 30000,
+      "name": {
+        "localizedValue": "Tokens Per Minute (thousands) - Claude Opus 5.5",
+        "value": "AIServices.GlobalStandard.claude-opus-5-5.Azure"
+      },
+      "type": "Microsoft.CognitiveServices/locations/usages",
+      "unit": "Count"
+    },
+    {
+      "currentValue": 0,
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.CognitiveServices/locations/testregion/usages/AIServices.DataZoneStandard.claude-opus-5-5.Azure",
+      "limit": 5000,
+      "name": {
+        "localizedValue": "Tokens Per Minute (thousands) - Claude Opus 5.5",
+        "value": "AIServices.DataZoneStandard.claude-opus-5-5.Azure"
+      },
+      "type": "Microsoft.CognitiveServices/locations/usages",
+      "unit": "Count"
+    },
+    {
+      "currentValue": 50000,
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.CognitiveServices/locations/testregion/usages/AIServices.GlobalStandard.Fireworks",
+      "limit": 200000,
+      "name": {
+        "localizedValue": "Tokens Per Minute (thousands) - Fireworks",
+        "value": "AIServices.GlobalStandard.Fireworks"
+      },
+      "type": "Microsoft.CognitiveServices/locations/usages",
+      "unit": "Count"
+    },
+    {
+      "currentValue": 0,
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.CognitiveServices/locations/testregion/usages/AIServices.DataZoneBatch.example-model",
+      "limit": 100,
+      "name": {
+        "localizedValue": "Enqueued prompt Ten Thousand Tokens Per Minute",
+        "value": "AIServices.DataZoneBatch.example-model"
+      },
+      "type": "Microsoft.CognitiveServices/locations/usages",
+      "unit": "Count"
+    },
+    {
+      "currentValue": 1,
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.CognitiveServices/locations/testregion/usages/AIServices.S0.AccountCount",
+      "limit": 100,
+      "name": {
+        "localizedValue": "Maximum resources for AIServices S0 sku.",
+        "value": "AIServices.S0.AccountCount"
+      },
+      "type": "Microsoft.CognitiveServices/locations/usages",
+      "unit": "Count"
+    },
+    {
+      "currentValue": 1,
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.CognitiveServices/locations/testregion/usages/AccountCount",
+      "limit": 200,
+      "name": {
+        "localizedValue": "Maximum Resources per Region",
+        "value": "AccountCount"
+      },
+      "type": "Microsoft.CognitiveServices/locations/usages",
+      "unit": "Count"
+    },
+    {
+      "currentValue": 11999,
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.CognitiveServices/locations/testregion/usages/AIServices.GlobalStandard.claude-haiku-4-5",
+      "limit": 15000,
+      "name": {
+        "localizedValue": "Tokens Per Minute (thousands) - Claude Haiku 4.5",
+        "value": "AIServices.GlobalStandard.claude-haiku-4-5"
+      },
+      "type": "Microsoft.CognitiveServices/locations/usages",
+      "unit": "Count"
+    },
+    {
+      "currentValue": 0,
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.CognitiveServices/locations/testregion/usages/AIServices.GlobalStandard.claude-haiku-4-5.Azure",
+      "limit": 15000,
+      "name": {
+        "localizedValue": "Tokens Per Minute (thousands) - Claude Haiku 4.5",
+        "value": "AIServices.GlobalStandard.claude-haiku-4-5.Azure"
+      },
+      "type": "Microsoft.CognitiveServices/locations/usages",
+      "unit": "Count"
+    }
+  ]
+}
