@@ -1,3 +1,26 @@
+# Foundry Quota Atlas
+
+A Dioxus web app for browsing Azure AI Foundry model quota and usage across regions. It separates Global, Data Zone and Regional deployment SKUs so you can see which region to target for a model. Design: [docs/superpowers/specs/2026-12-04-quota-visualizer-design.md](docs/superpowers/specs/2026-12-04-quota-visualizer-design.md).
+
+## Run
+
+```bash
+rustup target add wasm32-unknown-unknown
+cargo install dioxus-cli@^0.7 --locked
+
+# Daily data: one file per region, from
+#   az cognitiveservices usage list -l <region> --subscription <id> -o json > public/data/ktpm-<region>.json
+scripts/update-manifest.sh          # writes public/data/manifest.json
+dx serve                            # dev server
+dx build --platform web --release   # static site in target/dx/ktpm-visualizer/release/web/public
+```
+
+`public/data/` is git-ignored: the snapshots carry the subscription ID, and this repository is public. To refresh a deployed site, replace the JSON files and rerun `scripts/update-manifest.sh`. No rebuild is needed.
+
+Checks: `tools/agentic/gate.sh fmt|lint|test|build`.
+
+---
+
 # agentic-template
 
 A reusable starting point for agent-driven software development: explicit design and implementation guidance, tested Linux workflow tools, and lessons distilled from developing [okf_mcp](https://github.com/hypotheosis/okf_mcp).

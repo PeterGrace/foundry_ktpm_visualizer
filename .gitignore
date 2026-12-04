@@ -1,2 +1,8 @@
 # Worktree-local agent logs, never task evidence committed as source.
 .agentic/logs/
+# Build output.
+/target/
+/dist/
+# Real quota snapshots carry subscription IDs; never commit them (public repo).
+/public/data/*
+!/public/data/.gitkeep

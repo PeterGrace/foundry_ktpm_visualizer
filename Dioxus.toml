@@ -1,0 +1,5 @@
+[application]
+name = "ktpm-visualizer"
+
+[web.app]
+title = "Foundry Quota Atlas"

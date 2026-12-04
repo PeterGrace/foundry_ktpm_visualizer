@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Project gate configuration (trusted; see config.example.sh).
+# shellcheck disable=SC2034,SC2154
+agentic_gate_command() {
+    case "$1" in
+        agentic) cmd=(env '--default-signal=INT,QUIT' bash "$here/tests/run.sh") ;;
+        fmt) cmd=(cargo fmt --all -- --check) ;;
+        lint) cmd=(cargo clippy --all-targets --target wasm32-unknown-unknown -- -D warnings) ;;
+        test) cmd=(cargo test) ;;
+        build) cmd=(dx build --platform web --release) ;;
+        *) return 1 ;;
+    esac
+}
+AGENTIC_TIMEOUT_BUILD=${AGENTIC_TIMEOUT_BUILD:-20m}
+AGENTIC_TIMEOUT_LINT=${AGENTIC_TIMEOUT_LINT:-10m}
+AGENTIC_TIMEOUT_TEST=${AGENTIC_TIMEOUT_TEST:-10m}
+AGENTIC_REMOTE=${AGENTIC_REMOTE:-origin}
+AGENTIC_WATCHDOG_ACTIVITY_PATTERN="^(cargo(-[^ ]*)?|rustc|dx)$"
