@@ -6,3 +6,5 @@
 # Real quota snapshots carry subscription IDs; never commit them (public repo).
 /public/data/*
 !/public/data/.gitkeep
+# Browser-test dependencies.
+/tests/browser/node_modules/

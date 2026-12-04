@@ -11,6 +11,8 @@
 .dx-tooltip-content {
   position: absolute;
   z-index: 1000;
+  /* Size to the text, not the (often narrow) trigger. */
+  width: max-content;
   max-width: 250px;
   padding: 8px 12px;
   border-radius: 0.5rem;
