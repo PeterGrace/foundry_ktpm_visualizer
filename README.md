@@ -46,9 +46,25 @@ AZURE_SUBSCRIPTION_ID=<id> cargo run -p ktpm-server --release
 
 The browser never sees a credential. A region Azure fails on is served from its last success, marked stale, for up to 15 minutes; after that it shows in the page's error banner.
 
+## Docker
+
+The `Dockerfile` builds `ktpm-server` and the site into a distroless image of about 31 MB. It runs as a non-root user and listens on port 8080. [cargo-chef](https://github.com/LukeMathWalker/cargo-chef) builds the dependencies in their own layer, so a change to the source alone rebuilds only this workspace's crates.
+
+```bash
+docker build -t ktpm-atlas .
+docker run --rm -p 8080:8080 \
+  -e AZURE_SUBSCRIPTION_ID=<id> \
+  -e AZURE_TENANT_ID=<tenant> -e AZURE_CLIENT_ID=<app> -e AZURE_CLIENT_SECRET=<secret> \
+  ktpm-atlas
+```
+
+The image holds no subscription ID or credential: pass them at run time, with the other variables in the table above. In a container the server needs a service principal, as above, or a managed identity. On Container Apps or App Service, the platform sets `IDENTITY_ENDPOINT`; on a VM, set `KTPM_MANAGED_IDENTITY=1`. The `az login` fallback doesn't work, because the image has no `az`. `KTPM_LISTEN` is preset to `0.0.0.0:8080` and `KTPM_STATIC_DIR` to `/app/public`. For a health probe, use `GET /data/manifest.json`; it never calls Azure.
+
+`.dockerignore` allowlists the sources, so `public/data/` snapshots and stray `ktpm-*.json` files never enter the build context.
+
 ## Checks
 
-Checks: `tools/agentic/gate.sh fmt|lint|test|build|browser`. `lint` and `test` cover both the site (wasm32) and the server (native).
+Checks: `tools/agentic/gate.sh fmt|lint|test|build|browser|docker`. `lint` and `test` cover both the site (wasm32) and the server (native). `docker` builds the image and runs `tests/docker/smoke.sh`, which checks the site, the live manifest, non-root and TLS to Entra, with dummy credentials.
 
 `browser` makes a release build and runs the Playwright tests in `tests/browser/` against it, with `tests/fixtures/` as the data. It needs Node and npm, and uses the installed Google Chrome. To use Playwright's own Chromium instead, set `PW_CHANNEL=bundled` and run `npx playwright install chromium` once in `tests/browser/`. To run one test while iterating: `tests/browser/run.sh -g Regional`.
 

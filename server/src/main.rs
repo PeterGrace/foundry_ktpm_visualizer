@@ -1,5 +1,6 @@
 //! `ktpm-server`: see `README.md` for configuration.
 
+use std::io::IsTerminal;
 use std::sync::Arc;
 
 use ktpm_server::app::{AppState, router};
@@ -14,6 +15,8 @@ use url::Url;
 async fn main() {
     tracing_subscriber::fmt()
         .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")))
+        // Plain text for container log collectors; colour only on a terminal.
+        .with_ansi(std::io::stdout().is_terminal())
         .init();
     if let Err(e) = run().await {
         tracing::error!("{e}");

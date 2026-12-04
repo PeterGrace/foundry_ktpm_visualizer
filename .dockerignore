@@ -1,0 +1,12 @@
+# Keep the build context to sources. Usage snapshots carry the subscription ID: never send them.
+*
+!Cargo.toml
+!Cargo.lock
+!Dioxus.toml
+!assets/
+!public/
+public/data/*
+!public/data/.gitkeep
+!server/Cargo.toml
+!server/src/
+!src/

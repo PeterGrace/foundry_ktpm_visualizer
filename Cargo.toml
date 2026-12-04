@@ -25,3 +25,11 @@ web-sys = { version = "0.3", features = ["Document", "Window", "VisibilityState"
 opt-level = "z"
 lto = true
 codegen-units = 1
+
+# The profile `dx build --release` uses for the site, as dx would define it
+# (release, opt-level "s", unstripped). Declared here so `cargo chef cook` in the
+# Dockerfile builds dependencies with the same settings dx then reuses.
+[profile.wasm-release]
+inherits = "release"
+opt-level = "s"
+strip = false
