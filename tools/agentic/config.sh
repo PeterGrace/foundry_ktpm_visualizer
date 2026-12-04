@@ -8,10 +8,12 @@ agentic_gate_command() {
         lint) cmd=(cargo clippy --all-targets --target wasm32-unknown-unknown -- -D warnings) ;;
         test) cmd=(cargo test) ;;
         build) cmd=(dx build --platform web --release) ;;
+        browser) cmd=(bash "$here/../../tests/browser/run.sh") ;;
         *) return 1 ;;
     esac
 }
 AGENTIC_TIMEOUT_BUILD=${AGENTIC_TIMEOUT_BUILD:-20m}
+AGENTIC_TIMEOUT_BROWSER=${AGENTIC_TIMEOUT_BROWSER:-25m}
 AGENTIC_TIMEOUT_LINT=${AGENTIC_TIMEOUT_LINT:-10m}
 AGENTIC_TIMEOUT_TEST=${AGENTIC_TIMEOUT_TEST:-10m}
 AGENTIC_REMOTE=${AGENTIC_REMOTE:-origin}

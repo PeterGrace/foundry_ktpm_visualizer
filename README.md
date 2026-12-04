@@ -17,7 +17,9 @@ dx build --platform web --release   # static site in target/dx/ktpm-visualizer/r
 
 `public/data/` is git-ignored: the snapshots carry the subscription ID, and this repository is public. To refresh a deployed site, replace the JSON files and rerun `scripts/update-manifest.sh`. No rebuild is needed.
 
-Checks: `tools/agentic/gate.sh fmt|lint|test|build`.
+Checks: `tools/agentic/gate.sh fmt|lint|test|build|browser`.
+
+`browser` makes a release build and runs the Playwright tests in `tests/browser/` against it, with `tests/fixtures/` as the data. It needs Node and npm, and uses the installed Google Chrome. To use Playwright's own Chromium instead, set `PW_CHANNEL=bundled` and run `npx playwright install chromium` once in `tests/browser/`. To run one test while iterating: `tests/browser/run.sh -g Regional`.
 
 ---
 
