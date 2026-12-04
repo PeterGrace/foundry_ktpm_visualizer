@@ -1,6 +1,6 @@
 # Live Azure refresh: design
 
-Issue #9. Load quota data straight from Azure instead of hand-saved `az cognitiveservices usage list` files. No more than one Azure call per region per minute, and none when nobody has the page open.
+Issue #9. Load quota data straight from Azure instead of hand-saved `az cognitiveservices usage list` files. No more than one refresh per region per minute, and none when nobody has the page open. A refresh is one ARM request per page of results.
 
 ## Decisions
 
@@ -9,7 +9,7 @@ Issue #9. Load quota data straight from Azure instead of hand-saved `az cognitiv
 - **Upstream.** `GET {ARM}/subscriptions/{sub}/providers/Microsoft.CognitiveServices/locations/{region}/usages?api-version=2024-10-01`, with pages merged. A `nextLink` outside the ARM origin is refused, because it would get the bearer token. `server/src/arm.rs`.
 - **Cache.** Per region, in memory. `server/src/cache.rs`.
   - Fresh for the TTL: 60s, which config can raise but not lower.
-  - A per-region async lock is held across the fetch, so concurrent requests share one call.
+  - A per-region async lock is held across the fetch, so concurrent requests share one refresh.
   - Failures are remembered for the TTL too. A success up to 15 minutes old is served as `stale`; otherwise the response is 502.
   - Nothing runs in the background, so with no requests there are no calls.
 - **Headers.** `X-Ktpm-Fetched-At` (RFC 3339), `X-Ktpm-Cache: hit|miss|stale`, and `Cache-Control: no-store`. `server/src/app.rs`.

@@ -19,7 +19,7 @@ dx build --platform web --release   # static site in target/dx/ktpm-visualizer/r
 
 ## Live data from Azure
 
-`ktpm-server` (in `server/`) serves the built site and answers `/data/` straight from Azure. It caches each region in memory, so the page causes at most one Azure call per region per minute, however many people have it open. With no requests, it makes no calls. When the server's manifest says `"live": true`, the page reloads every 60s while its tab is visible, and has a Refresh button. Design: [docs/superpowers/specs/2026-12-04-live-azure-refresh-design.md](docs/superpowers/specs/2026-12-04-live-azure-refresh-design.md).
+`ktpm-server` (in `server/`) serves the built site and answers `/data/` straight from Azure. It caches each region in memory, so the page causes at most one refresh per region per minute, however many people have it open. A refresh is one Azure request, plus one more for each extra page if Azure splits the list into pages. With no requests, it makes no calls. When the server's manifest says `"live": true`, the page reloads every 60s while its tab is visible, and has a Refresh button. Design: [docs/superpowers/specs/2026-12-04-live-azure-refresh-design.md](docs/superpowers/specs/2026-12-04-live-azure-refresh-design.md).
 
 ```bash
 dx build --platform web --release
