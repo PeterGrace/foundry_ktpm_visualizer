@@ -88,4 +88,12 @@ done
 [[ $manifest == '{"live":true,"regions":["eastus","eastus2","westus","westus2","westus3"]}' ]] \
   || fail "subscription-only manifest: ${manifest:-none}"
 echo "ok   starts with only AZURE_SUBSCRIPTION_ID"
+
+# docker stop sends SIGTERM: the server must exit cleanly, well inside the grace period.
+start=$(date +%s)
+docker stop -t 20 "$name" >/dev/null
+took=$(( $(date +%s) - start ))
+code=$(docker inspect -f '{{.State.ExitCode}}' "$name")
+(( took < 10 )) && [[ $code == 0 ]] || fail "docker stop took ${took}s, exit code $code; want prompt exit 0"
+echo "ok   stops cleanly on SIGTERM (${took}s)"
 echo "smoke: all checks passed"
