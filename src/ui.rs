@@ -180,7 +180,7 @@ pub fn Dashboard(snapshot: Snapshot) -> Element {
                 }
                 div { class: "legend",
                     for s in [Scope::Global, Scope::DataZone, Scope::Regional] {
-                        Tooltip { key: "{s.class()}",
+                        Tooltip { key: "{s.class()}", class: "legend-anchor",
                             TooltipTrigger { class: "legend-pill {s.class()}",
                                 span { class: "dot" }
                                 "{s.label()}"

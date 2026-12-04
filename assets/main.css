@@ -70,6 +70,9 @@ code { font-family: var(--mono); background: var(--bg-2); padding: 1px 6px; bord
   gap: 24px;
   flex-wrap: wrap;
   animation: rise 0.5s ease both;
+  /* The animation makes .hero a stacking context; lift it so its tooltips paint over later cards. */
+  position: relative;
+  z-index: 10;
 }
 .brand { display: flex; gap: 16px; align-items: center; }
 .logo {
@@ -92,7 +95,7 @@ h1 {
 }
 .sub { margin: 4px 0 0; color: var(--muted); }
 
-.legend { display: flex; gap: 8px; flex-wrap: wrap; }
+.legend { display: flex; gap: 8px; flex-wrap: wrap; position: relative; }
 .legend-pill {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 6px 12px;
@@ -109,6 +112,16 @@ h1 {
 .legend-pill.datazone { border-color: color-mix(in srgb, var(--datazone) 50%, transparent); }
 .legend-pill.regional { border-color: color-mix(in srgb, var(--regional) 50%, transparent); }
 .tip { max-width: 320px; line-height: 1.45; }
+/* Scope tips anchor to the whole legend row, not one pill, so they stay on screen wherever it wraps. */
+.legend > .legend-anchor { position: static; }
+.legend > .legend-anchor > .tip {
+  left: 0;
+  right: 0;
+  width: auto;
+  max-width: none;
+  transform: none;
+}
+.legend > .legend-anchor > .tip::after { display: none; }
 
 .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
 .global .dot { background: var(--global); box-shadow: 0 0 10px var(--global); }
